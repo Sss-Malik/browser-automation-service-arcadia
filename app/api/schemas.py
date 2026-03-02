@@ -1,0 +1,50 @@
+"""
+Pydantic request/response schemas for all API endpoints.
+"""
+
+from pydantic import BaseModel, Field
+
+
+# ── Request Models ──────────────────────────────────────────────
+
+class CreateRequest(BaseModel):
+    backend_name: str = Field(..., examples=["orionstars"])
+    number_of_accounts: int = Field(..., ge=1, examples=[5])
+
+
+class RechargeRequest(BaseModel):
+    backend_name: str = Field(..., examples=["orionstars"])
+    username: str = Field(..., examples=["abc123"])
+    amount: float = Field(..., gt=0, examples=[5.0])
+
+
+class WithdrawRequest(BaseModel):
+    backend_name: str = Field(..., examples=["orionstars"])
+    username: str = Field(..., examples=["abc123"])
+    amount: float = Field(..., gt=0, examples=[5.0])
+
+
+class ResetPasswordRequest(BaseModel):
+    backend_name: str = Field(..., examples=["orionstars"])
+    username: str = Field(..., examples=["abc123"])
+
+
+class FreeplayRequest(BaseModel):
+    backend_name: str = Field(..., examples=["orionstars"])
+    username: str = Field(..., examples=["abc123"])
+    amount: float = Field(..., gt=0, examples=[5.0])
+
+
+# ── Response Models ─────────────────────────────────────────────
+
+class TaskResponse(BaseModel):
+    """Returned immediately when a task is enqueued."""
+    task_id: str
+    status: str = "queued"
+
+
+class TaskResultResponse(BaseModel):
+    """Returned when polling for a task result."""
+    task_id: str
+    status: str
+    result: dict | None = None
