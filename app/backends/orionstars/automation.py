@@ -21,7 +21,7 @@ async def _ensure_logged_in(page) -> None:
     Navigate to the dashboard URL, detect if login is required,
     and perform login + save state if so.
     """
-    await page.goto(config.DASHBOARD_URL)
+    await page.goto(config.DASHBOARD_URL, wait_until="domcontentloaded")
 
     if await login.is_login_required(page):
         await login.perform_login(page)

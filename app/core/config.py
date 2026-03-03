@@ -35,6 +35,8 @@ class Settings(BaseSettings):
         "pandamaster",
     ]
 
+    anticaptcha_api_key: str
+
     class Config:
         env_file = ".env"
 

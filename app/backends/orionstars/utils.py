@@ -33,3 +33,28 @@ async def search_user(page: Page, username: str) -> None:
     # TODO: May need to press Enter or click a search button
     await page.keyboard.press("Enter")
     # TODO: Wait for results to load
+
+async def generate_credentials():
+        def random_number_str(max_len):
+            max_num_len = max_len - (len("user_") + len("OS"))
+            return "".join(
+                random.choices(string.digits, k=random.randint(1, max_num_len))
+            )
+
+        def generate_password():
+            # randomly choose a word length range 4–6 letters
+            filtered_words = [w for w in self.settings.words_for_password if 4 <= len(w) <= 6]
+
+            # pick one random word
+            word = random.choice(filtered_words)
+
+            # append a random 1–3 digit number
+            number = str(random.randint(1, 999))
+
+            # combine them
+            return f"{word}{number}"
+
+        number_part = random_number_str(13)
+        account_id = f"user_OS{number_part}"
+        password = generate_password()
+        return account_id, password

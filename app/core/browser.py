@@ -50,6 +50,17 @@ class BrowserManager:
         self._playwright = await async_playwright().start()
         self._browser = await self._playwright.chromium.launch(
             headless=settings.browser_headless,
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--no-sandbox",
+                "--disable-extensions",
+                "--disable-background-networking",
+                "--disable-sync",
+                "--disable-translate",
+                "--disable-default-apps",
+            ]
         )
 
     @asynccontextmanager
@@ -65,11 +76,17 @@ class BrowserManager:
         Yields:
             BrowserContext – the caller is responsible for using pages within it.
         """
-        kwargs = {}
+        kwargs = {
+            "viewport": {"width": 1280, "height": 720},
+            "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        }
         if storage_state:
             kwargs["storage_state"] = storage_state
 
         context: BrowserContext = await self._browser.new_context(**kwargs)
+        context.add_init_script(
+            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
+        )
         try:
             yield context
         finally:

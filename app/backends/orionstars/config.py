@@ -6,24 +6,28 @@ Replace with real values before use.
 """
 
 # ── URLs ────────────────────────────────────────────────────────
-BASE_URL = "https://orionstars.example.com"
-LOGIN_URL = f"{BASE_URL}/login"
-DASHBOARD_URL = f"{BASE_URL}/dashboard"
+BASE_URL = "https://orionstars.vip:8781"
+LOGIN_URL = f"{BASE_URL}/default.aspx"
+DASHBOARD_URL = f"{BASE_URL}/Cashier.aspx"
 
 # ── Credentials (placeholder) ──────────────────────────────────
-ADMIN_USERNAME = "admin_placeholder"
-ADMIN_PASSWORD = "password_placeholder"
+ADMIN_USERNAME = "TestOS159"
+ADMIN_PASSWORD = "Test@159872!!"
+
+CAPTCHA_ATTEMPTS = 5
 
 # ── Selectors (placeholder CSS selectors) ──────────────────────
 SELECTORS = {
     # Login page
     "login_form": "form#login-form",
-    "username_input": "input[name='username']",
-    "password_input": "input[name='password']",
-    "login_button": "button[type='submit']",
+    "username_input": "#txtLoginName",
+    "password_input": "#txtLoginPass",
+    "login_button": "#btnLogin",
+    "captcha_img_el": "img#ImageCheck",
+    "captcha_code_input": "#txtVerifyCode",
 
     # Dashboard indicators
-    "dashboard_indicator": "div.dashboard-container",
+    "dashboard_indicator": "iframe#frm_main_content",
 
     # Create accounts
     "create_account_btn": "button#create-account",

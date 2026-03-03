@@ -5,7 +5,7 @@ OrionStars login detection and execution.
 from playwright.async_api import Page
 
 from app.backends.orionstars import config
-
+from app.core.secrets import get_anticaptcha_api_key
 
 async def is_login_required(page: Page) -> bool:
     """
@@ -14,9 +14,10 @@ async def is_login_required(page: Page) -> bool:
     Returns:
         True if login is needed, False if already authenticated.
     """
-    # TODO: Implement real detection logic
-    login_form = await page.query_selector(config.SELECTORS["login_form"])
-    return login_form is not None
+    if "default" in page.url:
+        return True
+    else:
+        return False
 
 
 async def perform_login(page: Page) -> None:
@@ -32,16 +33,73 @@ async def perform_login(page: Page) -> None:
     Raises:
         Exception: If login fails (timeout, wrong credentials, etc.)
     """
-    await page.goto(config.LOGIN_URL)
+    await page.goto(config.LOGIN_URL, wait_until="domcontentloaded")
 
     # Fill credentials
     await page.fill(config.SELECTORS["username_input"], config.ADMIN_USERNAME)
     await page.fill(config.SELECTORS["password_input"], config.ADMIN_PASSWORD)
 
-    # Submit
-    await page.click(config.SELECTORS["login_button"])
+    for attempt in config.CAPTCHA_ATTEMPTS:
+        captcha_text = None
+        try:
+            ts = int(time.time())
+            img_path = Path(__file__).parent / "captcha" / f"captcha_{ts}.png"
+            img_path.parent.mkdir(parents=True, exist_ok=True)
+            await config.SELECTORS["captcha_img_el"].screenshot(type="png", path=str(img_path))
+            print(f"Captcha screenshot saved to {img_path}")
 
-    # Wait for navigation to dashboard
-    await page.wait_for_selector(
-        config.SELECTORS["dashboard_indicator"], timeout=15000
-    )
+            solver = imagecaptcha()
+
+            solver.set_key(get_anticaptcha_api_key())
+            solver.set_numeric(1)
+
+            captcha_text = await solve_captcha(solver=solver, img_path=img_path)
+
+        except Exception as e:
+            print(f"CAPTCHA exception: {e}")
+
+        if not captcha_text:
+            print("CAPTCHA solver returned empty result, retrying…")
+            await self.page.reload(wait_until="domcontentloaded")
+            continue
+
+        await page.fill(config.SELECTORS["captcha_code_input"], captcha_text)
+
+        await page.locator(config.SELECTORS["login_button"]).click()
+
+        try:
+            dialog_el = page.locator("div#mb_con", has_text="incorrect")
+            await dialog_el.wait_for(timeout=5000, state="visible")
+            text = (await dialog_el.inner_text()).strip().lower()
+            if "the validation code you filled in is incorrect" in text:
+                print("Incorrect CAPTCHA entered.")
+                solver.report_incorrect_image_captcha()
+                await page.locator("input#mb_btn_ok").click()
+                await page.wait_for_load_state("networkidle")
+                continue
+            elif "the account or password you filled in is incorrect" in text:
+                print("Incorrect login credentials.")
+                raise Exception(
+                    f"Incorrect login credentials for backend: {config.LOGIN_URL}"
+                )
+            else:
+                print(f"Unknown dialog message: {text}")
+                break
+        except PlaywrightTimeoutError:
+            print("Login likely successful (no error dialog detected).")
+            break
+    await page.locator(config.SELECTORS["dashboard_indicator"]).wait_for(timeout=20_000)
+    await page.frame_locator(config.SELECTORS["dashboard_indicator"]).locator(
+        "xpath=//span[contains(text(),'User Management')]"
+    ).click(timeout=10_000)
+
+
+async def solve_captcha(solver, img_path):
+    loop = asyncio.get_running_loop()
+    try:
+        return await loop.run_in_executor(
+            None, solver.solve_and_return_solution, str(img_path)
+        )
+    except Exception as e:
+        print(f"CAPTCHA solving error: {e}")
+        return None
