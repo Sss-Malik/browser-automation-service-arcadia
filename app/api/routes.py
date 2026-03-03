@@ -30,35 +30,50 @@ router = APIRouter()
 @router.post("/create", response_model=TaskResponse)
 async def create_accounts(req: CreateRequest):
     validate_backend_name(req.backend_name)
-    result = create_task.delay(req.backend_name, req.number_of_accounts)
+    result = create_task.apply_async(
+        args=[req.backend_name, req.number_of_accounts],
+        queue=req.backend_name,
+    )
     return TaskResponse(task_id=result.id)
 
 
 @router.post("/recharge", response_model=TaskResponse)
 async def recharge_account(req: RechargeRequest):
     validate_backend_name(req.backend_name)
-    result = recharge_task.delay(req.backend_name, req.username, req.amount)
+    result = recharge_task.apply_async(
+        args=[req.backend_name, req.username, req.amount],
+        queue=req.backend_name,
+    )
     return TaskResponse(task_id=result.id)
 
 
 @router.post("/withdraw", response_model=TaskResponse)
 async def withdraw_account(req: WithdrawRequest):
     validate_backend_name(req.backend_name)
-    result = withdraw_task.delay(req.backend_name, req.username, req.amount)
+    result = withdraw_task.apply_async(
+        args=[req.backend_name, req.username, req.amount],
+        queue=req.backend_name,
+    )
     return TaskResponse(task_id=result.id)
 
 
 @router.post("/reset-password", response_model=TaskResponse)
 async def reset_password(req: ResetPasswordRequest):
     validate_backend_name(req.backend_name)
-    result = reset_password_task.delay(req.backend_name, req.username)
+    result = reset_password_task.apply_async(
+        args=[req.backend_name, req.username],
+        queue=req.backend_name,
+    )
     return TaskResponse(task_id=result.id)
 
 
 @router.post("/freeplay", response_model=TaskResponse)
 async def freeplay(req: FreeplayRequest):
     validate_backend_name(req.backend_name)
-    result = freeplay_task.delay(req.backend_name, req.username, req.amount)
+    result = freeplay_task.apply_async(
+        args=[req.backend_name, req.username, req.amount],
+        queue=req.backend_name,
+    )
     return TaskResponse(task_id=result.id)
 
 

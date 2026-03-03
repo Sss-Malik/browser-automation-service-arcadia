@@ -1,0 +1,108 @@
+services:
+  # ── Infrastructure ───────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: browser_automation
+      MYSQL_USER: bas_user
+      MYSQL_PASSWORD: bas_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ── FastAPI ──────────────────────────────────────────────────
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
+    depends_on:
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+
+  # ── Dedicated workers (concurrency=1 → sequential execution) ─
+  worker-gameroom:
+    build: .
+    command: celery -A app.core.celery_app worker -Q gameroom --concurrency=1 --pool=solo --loglevel=info
+    env_file: .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
+    depends_on:
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+
+  worker-vblink:
+    build: .
+    command: celery -A app.core.celery_app worker -Q vblink --concurrency=1 --pool=solo --loglevel=info
+    env_file: .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
+    depends_on:
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+
+  worker-ultrapanda:
+    build: .
+    command: celery -A app.core.celery_app worker -Q ultrapanda --concurrency=1 --pool=solo --loglevel=info
+    env_file: .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
+    depends_on:
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+
+  # ── General worker for all remaining backends ────────────────
+  worker-general:
+    build: .
+    command: celery -A app.core.celery_app worker -Q orionstars,juwa,milkyway,river,firekirin,gamevault,pandamaster --concurrency=1 --pool=solo --loglevel=info
+    env_file: .env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
+    depends_on:
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+
+volumes:
+  redis_data:
+  mysql_data:

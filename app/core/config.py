@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     celery_broker_url: str = "redis://localhost:6379/0"
     celery_result_backend: str = "redis://localhost:6379/1"
 
+    # MySQL (async via aiomysql)
+    database_url: str = "mysql+aiomysql://bas_user:bas_pass@localhost:3306/browser_automation"
+
     # Browser
     browser_headless: bool = True
     storage_state_dir: str = "./storage_states"
