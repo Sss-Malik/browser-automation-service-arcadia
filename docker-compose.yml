@@ -1,3 +1,22 @@
+x-common-env: &common-env
+  REDIS_URL: redis://redis:6379/0
+  DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
+  BROWSER_HEADLESS: "true"
+
+x-worker-base: &worker-base
+  build: .
+  environment:
+    <<: *common-env
+  depends_on:
+    redis:
+      condition: service_healthy
+    mysql:
+      condition: service_healthy
+  develop:
+    watch:
+      - action: rebuild
+        path: .
+
 services:
   # ── Infrastructure ───────────────────────────────────────────
   redis:
@@ -34,74 +53,89 @@ services:
     build: .
     ports:
       - "8000:8000"
-    env_file: .env
     environment:
-      CELERY_BROKER_URL: redis://redis:6379/0
-      CELERY_RESULT_BACKEND: redis://redis:6379/1
-      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
+      <<: *common-env
     depends_on:
       redis:
         condition: service_healthy
       mysql:
         condition: service_healthy
+    develop:
+      watch:
+        - action: rebuild
+          path: .
 
-  # ── Dedicated workers (concurrency=1 → sequential execution) ─
+  # ── Sequential workers (max_jobs=1) ──────────────────────────
   worker-gameroom:
-    build: .
-    command: celery -A app.core.celery_app worker -Q gameroom --concurrency=1 --pool=solo --loglevel=info
-    env_file: .env
+    <<: *worker-base
+    command: arq app.core.worker.SequentialWorkerSettings
     environment:
-      CELERY_BROKER_URL: redis://redis:6379/0
-      CELERY_RESULT_BACKEND: redis://redis:6379/1
-      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
-    depends_on:
-      redis:
-        condition: service_healthy
-      mysql:
-        condition: service_healthy
+      <<: *common-env
+      ARQ_QUEUE: gameroom
 
   worker-vblink:
-    build: .
-    command: celery -A app.core.celery_app worker -Q vblink --concurrency=1 --pool=solo --loglevel=info
-    env_file: .env
+    <<: *worker-base
+    command: arq app.core.worker.SequentialWorkerSettings
     environment:
-      CELERY_BROKER_URL: redis://redis:6379/0
-      CELERY_RESULT_BACKEND: redis://redis:6379/1
-      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
-    depends_on:
-      redis:
-        condition: service_healthy
-      mysql:
-        condition: service_healthy
+      <<: *common-env
+      ARQ_QUEUE: vblink
 
   worker-ultrapanda:
-    build: .
-    command: celery -A app.core.celery_app worker -Q ultrapanda --concurrency=1 --pool=solo --loglevel=info
-    env_file: .env
+    <<: *worker-base
+    command: arq app.core.worker.SequentialWorkerSettings
     environment:
-      CELERY_BROKER_URL: redis://redis:6379/0
-      CELERY_RESULT_BACKEND: redis://redis:6379/1
-      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
-    depends_on:
-      redis:
-        condition: service_healthy
-      mysql:
-        condition: service_healthy
+      <<: *common-env
+      ARQ_QUEUE: ultrapanda
 
-  # ── General worker for all remaining backends ────────────────
-  worker-general:
-    build: .
-    command: celery -A app.core.celery_app worker -Q orionstars,juwa,milkyway,river,firekirin,gamevault,pandamaster --concurrency=1 --pool=solo --loglevel=info
-    env_file: .env
+  # ── Concurrent workers (max_jobs=3) ──────────────────────────
+  worker-orionstars:
+    <<: *worker-base
+    command: arq app.core.worker.ConcurrentWorkerSettings
     environment:
-      CELERY_BROKER_URL: redis://redis:6379/0
-      CELERY_RESULT_BACKEND: redis://redis:6379/1
-      DATABASE_URL: mysql+aiomysql://bas_user:bas_pass@mysql:3306/browser_automation
-    depends_on:
-      redis:
-        condition: service_healthy
-      mysql:
-        condition: service_healthy
+      <<: *common-env
+      ARQ_QUEUE: orionstars
+
+  worker-juwa:
+    <<: *worker-base
+    command: arq app.core.worker.ConcurrentWorkerSettings
+    environment:
+      <<: *common-env
+      ARQ_QUEUE: juwa
+
+  worker-milkyway:
+    <<: *worker-base
+    command: arq app.core.worker.ConcurrentWorkerSettings
+    environment:
+      <<: *common-env
+      ARQ_QUEUE: milkyway
+
+  worker-river:
+    <<: *worker-base
+    command: arq app.core.worker.ConcurrentWorkerSettings
+    environment:
+      <<: *common-env
+      ARQ_QUEUE: river
+
+  worker-firekirin:
+    <<: *worker-base
+    command: arq app.core.worker.ConcurrentWorkerSettings
+    environment:
+      <<: *common-env
+      ARQ_QUEUE: firekirin
+
+  worker-gamevault:
+    <<: *worker-base
+    command: arq app.core.worker.ConcurrentWorkerSettings
+    environment:
+      <<: *common-env
+      ARQ_QUEUE: gamevault
+
+  worker-pandamaster:
+    <<: *worker-base
+    command: arq app.core.worker.ConcurrentWorkerSettings
+    environment:
+      <<: *common-env
+      ARQ_QUEUE: pandamaster
 
 volumes:
   redis_data:

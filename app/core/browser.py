@@ -33,11 +33,13 @@ class BrowserManager:
     _instance: Optional["BrowserManager"] = None
     _browser: Optional[Browser] = None
     _playwright = None
-    _lock = asyncio.Lock()
+    _lock: Optional[asyncio.Lock] = None
 
     @classmethod
     async def get_instance(cls) -> "BrowserManager":
         """Return the singleton BrowserManager, launching the browser if needed."""
+        if cls._lock is None:
+            cls._lock = asyncio.Lock()
         if cls._instance is None:
             async with cls._lock:
                 if cls._instance is None:

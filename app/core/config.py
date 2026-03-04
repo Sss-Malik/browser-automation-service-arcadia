@@ -7,12 +7,8 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    # Redis
+    # Redis (used by arq for task queue + results)
     redis_url: str = "redis://localhost:6379/0"
-
-    # Celery
-    celery_broker_url: str = "redis://localhost:6379/0"
-    celery_result_backend: str = "redis://localhost:6379/1"
 
     # MySQL (async via aiomysql)
     database_url: str = "mysql+aiomysql://bas_user:bas_pass@localhost:3306/browser_automation"

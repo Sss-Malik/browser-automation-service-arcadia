@@ -1,10 +1,10 @@
 """
-FastAPI routes. Each endpoint validates input, enqueues a Celery task,
-and returns the task ID immediately.
+FastAPI routes. Each endpoint validates input, enqueues an arq job,
+and returns the job ID immediately.
 """
 
-from fastapi import APIRouter, HTTPException
-from celery.result import AsyncResult
+from fastapi import APIRouter, Request
+from arq.jobs import Job, JobStatus
 
 from app.api.schemas import (
     CreateRequest,
@@ -16,76 +16,87 @@ from app.api.schemas import (
     TaskResultResponse,
 )
 from app.api.dependencies import validate_backend_name
-from app.tasks.create import create_task
-from app.tasks.recharge import recharge_task
-from app.tasks.withdraw import withdraw_task
-from app.tasks.reset_password import reset_password_task
-from app.tasks.freeplay import freeplay_task
 
 router = APIRouter()
+
+# Map arq JobStatus to simple string status for the API response
+_STATUS_MAP = {
+    JobStatus.deferred: "queued",
+    JobStatus.queued: "queued",
+    JobStatus.in_progress: "in_progress",
+    JobStatus.complete: "complete",
+    JobStatus.not_found: "not_found",
+}
 
 
 # ── Action Endpoints ────────────────────────────────────────────
 
 @router.post("/create", response_model=TaskResponse)
-async def create_accounts(req: CreateRequest):
+async def create_accounts(req: CreateRequest, request: Request):
     validate_backend_name(req.backend_name)
-    result = create_task.apply_async(
-        args=[req.backend_name, req.number_of_accounts],
-        queue=req.backend_name,
+    job = await request.app.state.arq_pool.enqueue_job(
+        "create_task",
+        req.backend_name, req.number_of_accounts,
+        _queue_name=req.backend_name,
     )
-    return TaskResponse(task_id=result.id)
+    return TaskResponse(task_id=job.job_id)
 
 
 @router.post("/recharge", response_model=TaskResponse)
-async def recharge_account(req: RechargeRequest):
+async def recharge_account(req: RechargeRequest, request: Request):
     validate_backend_name(req.backend_name)
-    result = recharge_task.apply_async(
-        args=[req.backend_name, req.username, req.amount],
-        queue=req.backend_name,
+    job = await request.app.state.arq_pool.enqueue_job(
+        "recharge_task",
+        req.backend_name, req.username, req.amount,
+        _queue_name=req.backend_name,
     )
-    return TaskResponse(task_id=result.id)
+    return TaskResponse(task_id=job.job_id)
 
 
 @router.post("/withdraw", response_model=TaskResponse)
-async def withdraw_account(req: WithdrawRequest):
+async def withdraw_account(req: WithdrawRequest, request: Request):
     validate_backend_name(req.backend_name)
-    result = withdraw_task.apply_async(
-        args=[req.backend_name, req.username, req.amount],
-        queue=req.backend_name,
+    job = await request.app.state.arq_pool.enqueue_job(
+        "withdraw_task",
+        req.backend_name, req.username, req.amount,
+        _queue_name=req.backend_name,
     )
-    return TaskResponse(task_id=result.id)
+    return TaskResponse(task_id=job.job_id)
 
 
 @router.post("/reset-password", response_model=TaskResponse)
-async def reset_password(req: ResetPasswordRequest):
+async def reset_password(req: ResetPasswordRequest, request: Request):
     validate_backend_name(req.backend_name)
-    result = reset_password_task.apply_async(
-        args=[req.backend_name, req.username],
-        queue=req.backend_name,
+    job = await request.app.state.arq_pool.enqueue_job(
+        "reset_password_task",
+        req.backend_name, req.username,
+        _queue_name=req.backend_name,
     )
-    return TaskResponse(task_id=result.id)
+    return TaskResponse(task_id=job.job_id)
 
 
 @router.post("/freeplay", response_model=TaskResponse)
-async def freeplay(req: FreeplayRequest):
+async def freeplay(req: FreeplayRequest, request: Request):
     validate_backend_name(req.backend_name)
-    result = freeplay_task.apply_async(
-        args=[req.backend_name, req.username, req.amount],
-        queue=req.backend_name,
+    job = await request.app.state.arq_pool.enqueue_job(
+        "freeplay_task",
+        req.backend_name, req.username, req.amount,
+        _queue_name=req.backend_name,
     )
-    return TaskResponse(task_id=result.id)
+    return TaskResponse(task_id=job.job_id)
 
 
 # ── Task Status ─────────────────────────────────────────────────
 
 @router.get("/task/{task_id}", response_model=TaskResultResponse)
-async def get_task_result(task_id: str):
-    """Poll for the result of a previously enqueued task."""
-    result = AsyncResult(task_id)
-    response = TaskResultResponse(
-        task_id=task_id,
-        status=result.status,
-        result=result.result if result.ready() else None,
-    )
-    return response
+async def get_task_result(task_id: str, request: Request):
+    """Poll for the result of a previously enqueued job."""
+    job = Job(task_id, redis=request.app.state.arq_pool)
+    info = await job.info()
+
+    if info is None:
+        return TaskResultResponse(task_id=task_id, status="not_found")
+
+    status = _STATUS_MAP.get(await job.status(), "unknown")
+    result = info.result if info.success else None
+    return TaskResultResponse(task_id=task_id, status=status, result=result)
