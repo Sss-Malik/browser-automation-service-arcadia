@@ -2,10 +2,14 @@
 OrionStars login detection and execution.
 """
 
-from playwright.async_api import Page
+from playwright.async_api import Page, TimeoutError as PlaywrightTimeoutError
 
 from app.backends.orionstars import config
-from app.core.secrets import get_anticaptcha_api_key
+from app.core.config import settings
+from anticaptchaofficial.imagecaptcha import *
+
+from pathlib import Path
+import asyncio
 
 async def is_login_required(page: Page) -> bool:
     """
@@ -17,6 +21,13 @@ async def is_login_required(page: Page) -> bool:
     if "default" in page.url:
         return True
     else:
+        try:
+            alert = page.locator("div#customAlert")
+            await alert.wait_for(timeout=5000, state="visible")
+            close_btn = alert.locator("button#cancelBtn")
+            await close_btn.click()
+        except PlaywrightTimeoutError:
+            pass
         return False
 
 
@@ -39,18 +50,18 @@ async def perform_login(page: Page) -> None:
     await page.fill(config.SELECTORS["username_input"], config.ADMIN_USERNAME)
     await page.fill(config.SELECTORS["password_input"], config.ADMIN_PASSWORD)
 
-    for attempt in config.CAPTCHA_ATTEMPTS:
+    for attempt in range(config.CAPTCHA_ATTEMPTS):
         captcha_text = None
         try:
             ts = int(time.time())
             img_path = Path(__file__).parent / "captcha" / f"captcha_{ts}.png"
             img_path.parent.mkdir(parents=True, exist_ok=True)
-            await config.SELECTORS["captcha_img_el"].screenshot(type="png", path=str(img_path))
+            await page.locator(config.SELECTORS["captcha_img_el"]).screenshot(type="png", path=str(img_path))
             print(f"Captcha screenshot saved to {img_path}")
 
             solver = imagecaptcha()
 
-            solver.set_key(get_anticaptcha_api_key())
+            solver.set_key(settings.anticaptcha_api_key)
             solver.set_numeric(1)
 
             captcha_text = await solve_captcha(solver=solver, img_path=img_path)
@@ -60,7 +71,7 @@ async def perform_login(page: Page) -> None:
 
         if not captcha_text:
             print("CAPTCHA solver returned empty result, retrying…")
-            await self.page.reload(wait_until="domcontentloaded")
+            await page.reload(wait_until="domcontentloaded")
             continue
 
         await page.fill(config.SELECTORS["captcha_code_input"], captcha_text)
@@ -87,6 +98,13 @@ async def perform_login(page: Page) -> None:
                 break
         except PlaywrightTimeoutError:
             print("Login likely successful (no error dialog detected).")
+            try:
+                alert = page.locator("div#customAlert")
+                await alert.wait_for(timeout=5000, state="visible")
+                close_btn = alert.locator("button#cancelBtn")
+                await close_btn.click()
+            except PlaywrightTimeoutError:
+                pass
             break
     await page.locator(config.SELECTORS["dashboard_indicator"]).wait_for(timeout=20_000)
     await page.frame_locator(config.SELECTORS["dashboard_indicator"]).locator(

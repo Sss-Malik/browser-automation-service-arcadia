@@ -37,6 +37,16 @@ class Settings(BaseSettings):
 
     anticaptcha_api_key: str
 
+    words_for_password: list[str] = [
+        "apple", "banana", "cherry", "orange", "tomato", "grape", "mango",
+        "sunset", "cloud", "river", "forest", "ocean", "mountain",
+        "shadow", "light", "storm", "rain", "flame", "stone", "leaf",
+        "tree", "snow", "wind", "star", "moon", "seed", "rose", "lava", "wave", "dust",
+        "pearl", "beach", "bloom", "crash", "flint", "breeze", "grass", "coral", "plume", "spark",
+        "thunder", "desert", "valley", "island", "planet", "stream", "meadow", "horizon", "tunnel", "harbor",
+        "table", "phone", "marker", "plane", "console"
+    ]
+
     class Config:
         env_file = ".env"
 

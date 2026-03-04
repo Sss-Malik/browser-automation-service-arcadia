@@ -7,7 +7,9 @@ Common helper functions used across the OrionStars automation module.
 from playwright.async_api import Page
 
 from app.backends.orionstars import config
-
+import random
+import string
+from app.core.config import settings
 
 async def wait_for_success_toast(page: Page, timeout: int = 5000) -> bool:
     """Wait for a success notification toast to appear."""
@@ -34,7 +36,7 @@ async def search_user(page: Page, username: str) -> None:
     await page.keyboard.press("Enter")
     # TODO: Wait for results to load
 
-async def generate_credentials():
+def generate_credentials():
         def random_number_str(max_len):
             max_num_len = max_len - (len("user_") + len("OS"))
             return "".join(
@@ -43,7 +45,7 @@ async def generate_credentials():
 
         def generate_password():
             # randomly choose a word length range 4–6 letters
-            filtered_words = [w for w in self.settings.words_for_password if 4 <= len(w) <= 6]
+            filtered_words = [w for w in settings.words_for_password if 4 <= len(w) <= 6]
 
             # pick one random word
             word = random.choice(filtered_words)

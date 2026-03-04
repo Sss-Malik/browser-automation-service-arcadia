@@ -30,9 +30,12 @@ SELECTORS = {
     "dashboard_indicator": "iframe#frm_main_content",
 
     # Create accounts
-    "create_account_btn": "button#create-account",
-    "account_username_input": "input#new-username",
-    "account_submit_btn": "button#submit-create",
+    "create_account_btn": "xpath=//a[contains(text(),'Create Player')]",
+    "account_username_input": "#txtAccount",
+    "account_password_input": "#txtLogonPass",
+    "account_confirm_password_input": "#txtLogonPass2",
+
+    "account_submit_btn": "xpath=//a[contains(@class,'btn13') and contains(text(),'Create Player')]",
 
     # Recharge
     "search_user_input": "input#search-user",

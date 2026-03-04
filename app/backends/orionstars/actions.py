@@ -7,9 +7,10 @@ performs the browser automation steps, and returns a result dict.
 All implementations below are stubs – replace with real automation logic.
 """
 
-from playwright.async_api import Page
-
+from playwright.async_api import Page, TimeoutError as PlaywrightTimeoutError
+import random
 from app.backends.orionstars import config
+from app.backends.orionstars.utils import generate_credentials
 
 
 async def create(page: Page, number_of_accounts: int) -> dict:
@@ -33,63 +34,64 @@ async def create(page: Page, number_of_accounts: int) -> dict:
     #     await page.wait_for_selector(config.SELECTORS["success_toast"])
     #     created.append({"username": f"user_{i}", "status": "created"})
     # return {"accounts": created}
-    result = {"action": "create", "count": number_of_accounts, "status": "processing", accounts_created: []}
+    result = {"action": "create", "count": number_of_accounts, "status": "processing", "accounts_created": []}
 
-    await page.wait_for_selector(config.SELECTORS["dashboard_indicator"], timeout=10_000)
-    main_frame = page.frame_locator(config.SELECTORS["dashboard_indicator"])
-    create_acc = main_frame.locator("xpath=//a[contains(text(),'Create Player')]")
-    await create_acc.wait_for(timeout=10_000)
-    await create_acc.click(timeout=10_000)
+    for _ in range(number_of_accounts):
+        await page.wait_for_selector(config.SELECTORS["dashboard_indicator"], timeout=10_000)
+        main_frame = page.frame_locator(config.SELECTORS["dashboard_indicator"])
+        create_acc = main_frame.locator(config.SELECTORS["create_account_btn"])
+        await create_acc.wait_for(timeout=10_000)
+        await create_acc.click(timeout=10_000)
 
-    await page.wait_for_selector(
-        "xpath=//iframe[contains(@src,'CreateAccount.aspx')]", timeout=15_000
-    )
-    dialog = page.frame_locator(
-        "xpath=//iframe[contains(@src,'CreateAccount.aspx')]"
-    )
+        await page.wait_for_selector(
+            "xpath=//iframe[contains(@src,'CreateAccount.aspx')]", timeout=15_000
+        )
+        dialog = page.frame_locator(
+            "xpath=//iframe[contains(@src,'CreateAccount.aspx')]"
+        )
 
-    while True:
-        delay = random.randint(1000, 3000)
-        account_id, password = self.generate_credentials()
-        print(f"Generated credentials: {account_id} / {password}")
+        while True:
+            delay = random.randint(1000, 3000)
+            account_id, password = generate_credentials()
+            print(f"Generated credentials: {account_id} / {password}")
 
-        await dialog.locator("#txtAccount").fill(account_id)
-        await dialog.locator("#txtLogonPass").fill(password)
-        await dialog.locator("#txtLogonPass2").fill(password)
-        await page.wait_for_timeout(delay)
-        await dialog.locator("xpath=//a[contains(@class,'btn13') and contains(text(),'Create Player')]").click()
-        await page.wait_for_timeout(delay)
-        # Wait for the feedback modal
-        await page.locator("#mb_con").wait_for(timeout=10_000)
-        msg = (await page.locator("#mb_msg").inner_text()).strip().lower()
-
-        if "already exists" in msg:
-            print(f"Account ID already exists: {account_id}")
-            await page.locator("#mb_btn_ok").click()
+            await dialog.locator(config.SELECTORS["account_username_input"]).fill(account_id)
+            await dialog.locator(config.SELECTORS["account_password_input"]).fill(password)
+            await dialog.locator(config.SELECTORS["account_confirm_password_input"]).fill(password)
             await page.wait_for_timeout(delay)
-            continue
-        elif "success" in msg:
-            print(f"Account created successfully: {account_id}")
-            await page.locator("#mb_btn_ok").click()
+            await dialog.locator(config.SELECTORS["account_submit_btn"]).click()
             await page.wait_for_timeout(delay)
-            self.result["accounts_created"].append({
-                "username": account_id,
-                "password": password
-            })
-            break
-        elif "too frequent" in msg:
-            print("automation detected. Aborting...")
-            raise Exception(
-                f"Automation script detected on {self.settings.target_url} while creating accounts. Please try again later."
-            )
-        else:
-            print(f"Unexpected message after creating account: {msg}")
-            await page.locator("#mb_btn_ok").click()
-            await page.wait_for_timeout(delay)
-            break
+            # Wait for the feedback modal
+            await page.locator("#mb_con").wait_for(timeout=10_000)
+            msg = (await page.locator("#mb_msg").inner_text()).strip().lower()
+
+            if "already exists" in msg:
+                print(f"Account ID already exists: {account_id}")
+                await page.locator("#mb_btn_ok").click()
+                await page.wait_for_timeout(delay)
+                continue
+            elif "success" in msg:
+                print(f"Account created successfully: {account_id}")
+                await page.locator("#mb_btn_ok").click()
+                await page.wait_for_timeout(delay)
+                result["accounts_created"].append({
+                    "username": account_id,
+                    "password": password
+                })
+                break
+            elif "too frequent" in msg:
+                print("automation detected. Aborting...")
+                raise Exception(
+                    f"Automation script detected on {self.settings.target_url} while creating accounts. Please try again later."
+                )
+            else:
+                print(f"Unexpected message after creating account: {msg}")
+                await page.locator("#mb_btn_ok").click()
+                await page.wait_for_timeout(delay)
+                break
 
 
-    return {"action": "create", "count": number_of_accounts, "status": "stub"}
+    return result
 
 
 async def recharge(page: Page, username: str, amount: float) -> dict:

@@ -177,3 +177,7 @@ pyrightconfig.json
 
 .idea
 *.rdb
+
+
+captcha/
+storage_states/

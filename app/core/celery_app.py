@@ -37,7 +37,14 @@ celery_app.conf.update(
     result_expires=3600,
     task_queues=task_queues,
     task_default_queue=settings.supported_backends[0],
+    broker_connection_retry_on_startup = False
 )
 
-# Auto-discover tasks from the tasks package
-celery_app.autodiscover_tasks(["app.tasks"])
+# Explicitly import every task module so the @celery_app.task decorators
+# register them. autodiscover_tasks looks for a single `tasks.py` per
+# package, which doesn't match our one-file-per-task layout.
+import app.tasks.create  # noqa: F401
+import app.tasks.recharge  # noqa: F401
+import app.tasks.withdraw  # noqa: F401
+import app.tasks.reset_password  # noqa: F401
+import app.tasks.freeplay  # noqa: F401

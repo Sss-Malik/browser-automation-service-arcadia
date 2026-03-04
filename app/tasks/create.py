@@ -8,7 +8,7 @@ from app.core.celery_app import celery_app
 from app.backends.registry import get_backend_automation
 
 
-@celery_app.task(name="app.tasks.create.create_task", bind=True)
+@celery_app.task(name="tasks.create", bind=True)
 def create_task(self, backend_name: str, number_of_accounts: int) -> dict:
     """
     Create accounts on the specified backend.
