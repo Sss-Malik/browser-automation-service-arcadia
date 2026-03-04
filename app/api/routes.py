@@ -13,6 +13,7 @@ from app.api.schemas import (
     ResetPasswordRequest,
     FreeplayRequest,
     TaskResponse,
+    ReadAccountRequest,
     TaskResultResponse,
 )
 from app.api.dependencies import validate_backend_name
@@ -69,6 +70,16 @@ async def reset_password(req: ResetPasswordRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
         "reset_password_task",
+        req.backend_name, req.username,
+        _queue_name=req.backend_name,
+    )
+    return TaskResponse(task_id=job.job_id)
+
+@router.post("/read", response_model=TaskResponse)
+async def reset_password(req: ReadAccountRequest, request: Request):
+    validate_backend_name(req.backend_name)
+    job = await request.app.state.arq_pool.enqueue_job(
+        "read_task",
         req.backend_name, req.username,
         _queue_name=req.backend_name,
     )

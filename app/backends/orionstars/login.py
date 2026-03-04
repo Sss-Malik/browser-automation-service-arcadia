@@ -21,6 +21,7 @@ async def is_login_required(page: Page) -> bool:
     if "default" in page.url:
         return True
     else:
+        await page.reload(wait_until="networkidle")
         try:
             alert = page.locator("div#customAlert")
             await alert.wait_for(timeout=5000, state="visible")

@@ -15,18 +15,23 @@ class CreateRequest(BaseModel):
 class RechargeRequest(BaseModel):
     backend_name: str = Field(..., examples=["orionstars"])
     username: str = Field(..., examples=["abc123"])
-    amount: float = Field(..., gt=0, examples=[5.0])
+    amount: int = Field(..., gt=0, examples=[5])
 
 
 class WithdrawRequest(BaseModel):
     backend_name: str = Field(..., examples=["orionstars"])
     username: str = Field(..., examples=["abc123"])
-    amount: float = Field(..., gt=0, examples=[5.0])
+    amount: int = Field(..., gt=0, examples=[5])
 
 
 class ResetPasswordRequest(BaseModel):
     backend_name: str = Field(..., examples=["orionstars"])
     username: str = Field(..., examples=["abc123"])
+
+class ReadAccountRequest(BaseModel):
+    backend_name: str = Field(..., examples=["orionstars"])
+    username: str = Field(..., examples=["abc123"])
+
 
 
 class FreeplayRequest(BaseModel):

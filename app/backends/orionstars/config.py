@@ -37,19 +37,22 @@ SELECTORS = {
 
     "account_submit_btn": "xpath=//a[contains(@class,'btn13') and contains(text(),'Create Player')]",
 
+    #search
+    "search_user_input": 'input[name="txtSearch"]',
+    "search_btn": "a:has-text('Search')",
+
     # Recharge
-    "search_user_input": "input#search-user",
-    "recharge_amount_input": "input#recharge-amount",
-    "recharge_submit_btn": "button#submit-recharge",
+    "recharge_amount_input": "input#txtAddGold",
+    "recharge_submit_btn": 'input[type="button"][value="Recharge"]',
 
     # Withdraw
-    "withdraw_amount_input": "input#withdraw-amount",
-    "withdraw_submit_btn": "button#submit-withdraw",
+    "withdraw_amount_input": "input#txtAddGold",
+    "withdraw_submit_btn": 'input[type="button"][value="Redeem"]',
 
     # Reset password
-    "reset_pw_btn": "button#reset-password",
-    "new_password_input": "input#new-password",
-    "reset_pw_submit_btn": "button#submit-reset",
+    "reset_pw_submit_btn": 'input[type="button"][value="Reset"]',
+    "reset_pw_input": "input#txtConfirmPass",
+    "reset_pw_confirm_input": "input#txtSureConfirmPass",
 
     # Freeplay
     "freeplay_amount_input": "input#freeplay-amount",

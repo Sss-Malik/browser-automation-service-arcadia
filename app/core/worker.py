@@ -19,6 +19,7 @@ from app.tasks.recharge import recharge_task
 from app.tasks.withdraw import withdraw_task
 from app.tasks.reset_password import reset_password_task
 from app.tasks.freeplay import freeplay_task
+from app.tasks.read import read_task
 
 
 def _redis_settings() -> RedisSettings:
@@ -31,6 +32,7 @@ _functions = [
     withdraw_task,
     reset_password_task,
     freeplay_task,
+    read_task,
 ]
 
 
