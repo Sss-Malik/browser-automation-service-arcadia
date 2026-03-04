@@ -56,3 +56,15 @@ async def run_freeplay(username: str, amount: float) -> dict:
         page = await context.new_page()
         await _ensure_logged_in(page)
         return await actions.freeplay(page, username, amount)
+
+
+async def run_read(username: str) -> dict:
+    """Orchestrate the freeplay flow."""
+    browser_mgr = await BrowserManager.get_instance()
+    saved_state = storage.load_storage_state()
+
+    async with browser_mgr.new_context(storage_state=saved_state) as context:
+        page = await context.new_page()
+        await _ensure_logged_in(page)
+        result = await actions.read(page, username)
+        return result
