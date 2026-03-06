@@ -22,7 +22,7 @@ async def run_create(number_of_accounts: int) -> dict:
         return await actions.create(page, number_of_accounts)
 
 
-async def run_recharge(username: str, amount: float) -> dict:
+async def run_recharge(username: str, amount: int) -> dict:
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
     async with browser_mgr.new_context(storage_state=saved_state) as context:
@@ -31,7 +31,7 @@ async def run_recharge(username: str, amount: float) -> dict:
         return await actions.recharge(page, username, amount)
 
 
-async def run_withdraw(username: str, amount: float) -> dict:
+async def run_withdraw(username: str, amount: int) -> dict:
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
     async with browser_mgr.new_context(storage_state=saved_state) as context:
@@ -49,10 +49,21 @@ async def run_reset_password(username: str) -> dict:
         return await actions.reset_password(page, username)
 
 
-async def run_freeplay(username: str, amount: float) -> dict:
+async def run_freeplay(username: str, amount: int) -> dict:
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
         await _ensure_logged_in(page)
         return await actions.freeplay(page, username, amount)
+
+
+async def run_read(username: str) -> dict:
+    """Orchestrate the freeplay flow."""
+    browser_mgr = await BrowserManager.get_instance()
+    saved_state = storage.load_storage_state()
+    async with browser_mgr.new_context(storage_state=saved_state) as context:
+        page = await context.new_page()
+        await _ensure_logged_in(page)
+        result = await actions.read(page, username)
+        return result

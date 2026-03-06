@@ -43,6 +43,12 @@ class Settings(BaseSettings):
         "table", "phone", "marker", "plane", "console"
     ]
 
+    words_for_username: list[str] = [
+        "nova", "zen", "luna", "flux", "orbit",
+        "byte", "echo", "pixel", "vibe", "astro",
+        "spark", "dash", "neo", "rift", "zeno"
+    ]
+
     class Config:
         env_file = ".env"
 

@@ -3,22 +3,28 @@ GameRoom backend configuration.
 All URLs, selectors, and credentials are placeholders.
 """
 
-BASE_URL = "https://gameroom.example.com"
-LOGIN_URL = f"{BASE_URL}/login"
-DASHBOARD_URL = f"{BASE_URL}/dashboard"
+BASE_URL = "https://agentserver1.gameroom777.com"
+LOGIN_URL = f"{BASE_URL}/admin/login"
+DASHBOARD_URL = f"{BASE_URL}/admin"
 
-ADMIN_USERNAME = "admin_placeholder"
-ADMIN_PASSWORD = "password_placeholder"
+CAPTCHA_ATTEMPTS=5
+
+ADMIN_USERNAME = "TestGR159"
+ADMIN_PASSWORD = "TestGR1122@"
 
 SELECTORS = {
     "login_form": "form#login-form",
-    "username_input": "input[name='username']",
-    "password_input": "input[name='password']",
-    "login_button": "button[type='submit']",
-    "dashboard_indicator": "div.dashboard-container",
-    "create_account_btn": "button#create-account",
-    "account_username_input": "input#new-username",
-    "account_submit_btn": "button#submit-create",
+    "username_input": 'input[name="username"]',
+    "password_input": 'input[name="password"]',
+    "captcha_img_el": "div#captchaImg",
+    "captcha_code_input": 'input[name="captcha"]',
+    "login_button": 'button:has-text("Login")',
+    "dashboard_indicator": 'a#logout',
+    "create_account_btn": 'button[lay-event="add"]',
+    "account_username_input": 'input[name="username"][type="text"][autocomplete="off"][lay-verify="required"]',
+    "account_password_input": 'input#password[name="password"]',
+    "account_confirm_password_input": 'input[name="password_confirmation"]',
+    "account_submit_btn": 'button:has-text("Submit")',
     "search_user_input": "input#search-user",
     "recharge_amount_input": "input#recharge-amount",
     "recharge_submit_btn": "button#submit-recharge",
