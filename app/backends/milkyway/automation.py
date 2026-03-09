@@ -19,7 +19,8 @@ async def run_create(number_of_accounts: int, full_name: str) -> dict:
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
         await _ensure_logged_in(page)
-        return await actions.create(page, number_of_accounts, full_name)
+        result = await actions.create(page, number_of_accounts, full_name)
+        return result
 
 
 async def run_recharge(username: str, amount: float) -> dict:

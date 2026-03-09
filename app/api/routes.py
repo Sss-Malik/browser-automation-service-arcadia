@@ -103,11 +103,21 @@ async def freeplay(req: FreeplayRequest, request: Request):
 async def get_task_result(task_id: str, request: Request):
     """Poll for the result of a previously enqueued job."""
     job = Job(task_id, redis=request.app.state.arq_pool)
-    info = await job.info()
+    status = await job.status()
 
-    if info is None:
+    if status == JobStatus.not_found:
         return TaskResultResponse(task_id=task_id, status="not_found")
 
-    status = _STATUS_MAP.get(await job.status(), "unknown")
-    result = info.result if info.success else None
-    return TaskResultResponse(task_id=task_id, status=status, result=result)
+    if status != JobStatus.complete:
+        return TaskResultResponse(
+            task_id=task_id,
+            status=_STATUS_MAP.get(status, "unknown"),
+        )
+
+    info = await job.info()
+    result = info.result if info.success else {"error": str(info.result)}
+    return TaskResultResponse(
+        task_id=task_id,
+        status="complete",
+        result=result,
+    )

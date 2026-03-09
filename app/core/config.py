@@ -49,6 +49,9 @@ class Settings(BaseSettings):
         "spark", "dash", "neo", "rift", "zeno"
     ]
 
+    laravel_webhook_url: str
+    laravel_webhook_secret: str
+
     class Config:
         env_file = ".env"
 

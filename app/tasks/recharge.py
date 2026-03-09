@@ -2,9 +2,18 @@
 arq task for the /recharge endpoint.
 """
 
+import logging
+import traceback
+
 from app.backends.registry import get_backend_automation
+
+logger = logging.getLogger(__name__)
 
 
 async def recharge_task(ctx, backend_name: str, username: str, amount: int) -> dict:
-    automation = get_backend_automation(backend_name)
-    return await automation.run_recharge(username=username, amount=amount)
+    try:
+        automation = get_backend_automation(backend_name)
+        return await automation.run_recharge(username=username, amount=amount)
+    except Exception as e:
+        logger.exception("recharge_task failed for %s", backend_name)
+        return {"status": "error", "action": "recharge", "backend": backend_name, "error": str(e), "traceback": traceback.format_exc()}
