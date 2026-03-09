@@ -7,7 +7,7 @@ from app.backends.pandamaster import config
 from app.backends.pandamaster.utils import generate_credentials
 import random
 
-async def create(page: Page, number_of_accounts: int) -> dict:
+async def create(page: Page, number_of_accounts: int, full_name: str) -> dict:
     """
     Create new player accounts.
 
@@ -18,7 +18,7 @@ async def create(page: Page, number_of_accounts: int) -> dict:
     Returns:
         dict with created account details.
     """
-    result = {"action": "create", "backend_name": "pandamaster", "count": number_of_accounts, "status": "processing", "accounts_created": []}
+    result = {"action": "create", "backend_name": "pandamaster", "count": number_of_accounts, "status": "processing", "account_created": []}
 
     for _ in range(number_of_accounts):
         await page.wait_for_selector(config.SELECTORS["dashboard_indicator"], timeout=10_000)
@@ -36,7 +36,7 @@ async def create(page: Page, number_of_accounts: int) -> dict:
 
         while True:
             delay = random.randint(1000, 3000)
-            account_id, password = generate_credentials()
+            account_id, password = generate_credentials(full_name)
             print(f"Generated credentials: {account_id} / {password}")
 
             await dialog.locator(config.SELECTORS["account_username_input"]).fill(account_id)

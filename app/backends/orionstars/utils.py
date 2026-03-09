@@ -9,6 +9,7 @@ from playwright.async_api import Page
 from app.backends.orionstars import config
 import random
 import string
+import re
 from app.core.config import settings
 
 async def wait_for_success_toast(page: Page, timeout: int = 5000) -> bool:
@@ -37,35 +38,38 @@ async def search_user(page: Page, username: str) -> None:
     # TODO: Wait for results to load
 
 
-def generate_credentials():
+def generate_credentials(full_name: str):
+
     def generate_account_id():
-        prefix = "user_OS"
-        word = random.choice(settings.words_for_username)
+        max_len = 13
 
-        remaining_len = 13 - (len(prefix) + len(word))
+        # Convert name -> username format
+        base_name = full_name.strip().replace(" ", "_")
 
-        number_part = ""
-        if remaining_len > 0:
-            number_part = "".join(
-                random.choices(string.digits, k=random.randint(1, remaining_len))
-            )
+        # Remove characters that are not letters, numbers, or underscore
+        base_name = re.sub(r"[^A-Za-z0-9_]", "", base_name)
 
-        account_id = f"{prefix}{word}{number_part}"
-        return account_id
+        # Ensure we always have something usable
+        if not base_name:
+            base_name = "user"
+
+        # Generate random digits (1–3)
+        number_len = random.randint(1, 3)
+        numbers = "".join(random.choices(string.digits, k=number_len))
+
+        # Trim base name so total length <= 13
+        allowed_base_len = max_len - number_len
+        base_name = base_name[:allowed_base_len]
+
+        return f"{base_name}{numbers}"
 
     def generate_password():
-        # randomly choose a word length range 4–6 letters
         filtered_words = [w for w in settings.words_for_password if 4 <= len(w) <= 6]
-
-        # pick one random word
         word = random.choice(filtered_words)
-
-        # append a random 1–3 digit number
         number = str(random.randint(1, 999))
-
-        # combine them
         return f"{word}{number}"
 
     account_id = generate_account_id()
     password = generate_password()
+
     return account_id, password

@@ -13,13 +13,13 @@ async def _ensure_logged_in(page) -> None:
         await storage.save_storage_state(page.context)
 
 
-async def run_create(number_of_accounts: int) -> dict:
+async def run_create(number_of_accounts: int, full_name: str) -> dict:
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
         await _ensure_logged_in(page)
-        return await actions.create(page, number_of_accounts)
+        return await actions.create(page, number_of_accounts, full_name)
 
 
 async def run_recharge(username: str, amount: float) -> dict:

@@ -29,7 +29,7 @@ async def _ensure_logged_in(page) -> None:
         await storage.save_storage_state(page.context)
 
 
-async def run_create(number_of_accounts: int) -> dict:
+async def run_create(number_of_accounts: int, full_name: str) -> dict:
     """Orchestrate the create-accounts flow."""
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
@@ -37,7 +37,7 @@ async def run_create(number_of_accounts: int) -> dict:
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
         await _ensure_logged_in(page)
-        result = await actions.create(page, number_of_accounts)
+        result = await actions.create(page, number_of_accounts, full_name)
         return result
 
 

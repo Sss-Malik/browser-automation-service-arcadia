@@ -9,7 +9,8 @@ from pydantic import BaseModel, Field
 
 class CreateRequest(BaseModel):
     backend_name: str = Field(..., examples=["orionstars"])
-    number_of_accounts: int = Field(..., ge=1, examples=[5])
+    full_name: str = Field(..., examples=["John Doe"])
+    number_of_accounts: int = Field(default=1, ge=1, le=1)
 
 
 class RechargeRequest(BaseModel):

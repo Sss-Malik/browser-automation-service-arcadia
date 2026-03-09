@@ -6,6 +6,7 @@ from playwright.async_api import Page
 from app.backends.firekirin import config
 import random
 import string
+import re
 from app.core.config import settings
 
 
@@ -21,35 +22,38 @@ async def search_user(page: Page, username: str) -> None:
     await page.fill(config.SELECTORS["search_user_input"], username)
     await page.keyboard.press("Enter")
 
-def generate_credentials():
-        def generate_account_id():
-            prefix = "user_FK"
-            word = random.choice(settings.words_for_username)
+def generate_credentials(full_name: str):
 
-            remaining_len = 13 - (len(prefix) + len(word))
+    def generate_account_id():
+        max_len = 13
 
-            number_part = ""
-            if remaining_len > 0:
-                number_part = "".join(
-                    random.choices(string.digits, k=random.randint(1, remaining_len))
-                )
+        # Convert name -> username format
+        base_name = full_name.strip().replace(" ", "_")
 
-            account_id = f"{prefix}{word}{number_part}"
-            return account_id
+        # Remove characters that are not letters, numbers, or underscore
+        base_name = re.sub(r"[^A-Za-z0-9_]", "", base_name)
 
-        def generate_password():
-            # randomly choose a word length range 4–6 letters
-            filtered_words = [w for w in settings.words_for_password if 4 <= len(w) <= 6]
+        # Ensure we always have something usable
+        if not base_name:
+            base_name = "user"
 
-            # pick one random word
-            word = random.choice(filtered_words)
+        # Generate random digits (1–3)
+        number_len = random.randint(1, 3)
+        numbers = "".join(random.choices(string.digits, k=number_len))
 
-            # append a random 1–3 digit number
-            number = str(random.randint(1, 999))
+        # Trim base name so total length <= 13
+        allowed_base_len = max_len - number_len
+        base_name = base_name[:allowed_base_len]
 
-            # combine them
-            return f"{word}{number}"
+        return f"{base_name}{numbers}"
 
-        account_id = generate_account_id()
-        password = generate_password()
-        return account_id, password
+    def generate_password():
+        filtered_words = [w for w in settings.words_for_password if 4 <= len(w) <= 6]
+        word = random.choice(filtered_words)
+        number = str(random.randint(1, 999))
+        return f"{word}{number}"
+
+    account_id = generate_account_id()
+    password = generate_password()
+
+    return account_id, password

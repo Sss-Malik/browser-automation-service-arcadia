@@ -13,7 +13,7 @@ from app.backends.orionstars import config
 from app.backends.orionstars.utils import generate_credentials
 
 
-async def create(page: Page, number_of_accounts: int) -> dict:
+async def create(page: Page, number_of_accounts: int, full_name: str) -> dict:
     """
     Create new player accounts.
 
@@ -24,7 +24,7 @@ async def create(page: Page, number_of_accounts: int) -> dict:
     Returns:
         dict with created account details.
     """
-    result = {"action": "create", "backend_name": "orionstars", "count": number_of_accounts, "status": "processing", "accounts_created": []}
+    result = {"action": "create", "backend_name": "orionstars", "count": number_of_accounts, "status": "processing", "account_created": []}
 
     for _ in range(number_of_accounts):
         await page.wait_for_selector(config.SELECTORS["dashboard_indicator"], timeout=10_000)
@@ -42,7 +42,7 @@ async def create(page: Page, number_of_accounts: int) -> dict:
 
         while True:
             delay = random.randint(1000, 3000)
-            account_id, password = generate_credentials()
+            account_id, password = generate_credentials(full_name)
             print(f"Generated credentials: {account_id} / {password}")
 
             await dialog.locator(config.SELECTORS["account_username_input"]).fill(account_id)
@@ -64,10 +64,11 @@ async def create(page: Page, number_of_accounts: int) -> dict:
                 print(f"Account created successfully: {account_id}")
                 await page.locator("#mb_btn_ok").click()
                 await page.wait_for_timeout(delay)
-                result["accounts_created"].append({
+                result["account_created"].append({
                     "username": account_id,
                     "password": password
                 })
+                result["status"] = "success"
                 break
             elif "too frequent" in msg:
                 print("automation detected. Aborting...")

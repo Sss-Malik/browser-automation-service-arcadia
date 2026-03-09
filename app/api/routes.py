@@ -37,7 +37,7 @@ async def create_accounts(req: CreateRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
         "create_task",
-        req.backend_name, req.number_of_accounts,
+        req.backend_name, req.number_of_accounts, req.full_name,
         _queue_name=req.backend_name,
     )
     return TaskResponse(task_id=job.job_id)
