@@ -18,7 +18,7 @@ async def create(page: Page, number_of_accounts: int, full_name: str) -> dict:
     Returns:
         dict with created account details.
     """
-    result = {"action": "create", "backend_name": "pandamaster", "count": number_of_accounts, "status": "processing", "account_created": []}
+    result = {"action": "create", "backend_name": "pandamaster", "count": number_of_accounts, "status": "processing", "account_created": {}}
 
     for _ in range(number_of_accounts):
         await page.wait_for_selector(config.SELECTORS["dashboard_indicator"], timeout=10_000)
@@ -58,7 +58,7 @@ async def create(page: Page, number_of_accounts: int, full_name: str) -> dict:
                 print(f"Account created successfully: {account_id}")
                 await page.locator("#mb_btn_ok").click()
                 await page.wait_for_timeout(delay)
-                result["accounts_created"].append({
+                result["account_created"].append({
                     "username": account_id,
                     "password": password
                 })

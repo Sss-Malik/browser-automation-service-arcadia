@@ -68,7 +68,7 @@ async def create(page: Page, number_of_accounts: int, full_name: str) -> dict:
             elif "too frequent" in msg:
                 print("automation detected. Aborting...")
                 raise Exception(
-                    f"Automation script detected on {self.settings.target_url} while creating accounts. Please try again later."
+                    f"Automation script detected on {config.BASE_URL} while creating accounts. Please try again later."
                 )
             else:
                 print(f"Unexpected message after creating account: {msg}")
