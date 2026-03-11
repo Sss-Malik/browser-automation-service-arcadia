@@ -40,12 +40,13 @@ async def perform_login(page: Page) -> None:
     """
     await page.goto(config.LOGIN_URL, wait_until="domcontentloaded")
 
-    # Fill credentials
-    await page.fill(config.SELECTORS["username_input"], config.ADMIN_USERNAME)
-    await page.fill(config.SELECTORS["password_input"], config.ADMIN_PASSWORD)
+
 
     for attempt in range(config.CAPTCHA_ATTEMPTS):
         captcha_text = None
+        # Fill credentials
+        await page.fill(config.SELECTORS["username_input"], config.ADMIN_USERNAME)
+        await page.fill(config.SELECTORS["password_input"], config.ADMIN_PASSWORD)
         try:
             ts = int(time.time())
             img_path = Path(__file__).parent / "captcha" / f"captcha_{ts}.png"
@@ -92,13 +93,6 @@ async def perform_login(page: Page) -> None:
                 break
         except PlaywrightTimeoutError:
             print("Login likely successful (no error dialog detected).")
-            try:
-                alert = page.locator("div#customAlert")
-                await alert.wait_for(timeout=5000, state="visible")
-                close_btn = alert.locator("button#cancelBtn")
-                await close_btn.click()
-            except PlaywrightTimeoutError:
-                pass
             break
     await page.locator(config.SELECTORS["dashboard_indicator"]).wait_for(timeout=20_000)
     await page.frame_locator(config.SELECTORS["dashboard_indicator"]).locator(

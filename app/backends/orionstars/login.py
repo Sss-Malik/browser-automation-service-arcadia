@@ -47,12 +47,13 @@ async def perform_login(page: Page) -> None:
     """
     await page.goto(config.LOGIN_URL, wait_until="domcontentloaded")
 
-    # Fill credentials
-    await page.fill(config.SELECTORS["username_input"], config.ADMIN_USERNAME)
-    await page.fill(config.SELECTORS["password_input"], config.ADMIN_PASSWORD)
+
 
     for attempt in range(config.CAPTCHA_ATTEMPTS):
         captcha_text = None
+        # Fill credentials
+        await page.fill(config.SELECTORS["username_input"], config.ADMIN_USERNAME)
+        await page.fill(config.SELECTORS["password_input"], config.ADMIN_PASSWORD)
         try:
             ts = int(time.time())
             img_path = Path(__file__).parent / "captcha" / f"captcha_{ts}.png"
