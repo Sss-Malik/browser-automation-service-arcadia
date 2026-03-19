@@ -37,7 +37,7 @@ async def create_accounts(req: CreateRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
         "create_task",
-        req.backend_name, req.number_of_accounts, req.full_name,
+        req.backend_name, req.number_of_accounts, req.full_name, req.user_id,
         _queue_name=req.backend_name,
     )
     return TaskResponse(task_id=job.job_id)
@@ -91,7 +91,7 @@ async def freeplay(req: FreeplayRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
         "freeplay_task",
-        req.backend_name, req.username, req.amount,
+        req.backend_name, req.username, req.amount, req.user_id, req.freeplay_id,
         _queue_name=req.backend_name,
     )
     return TaskResponse(task_id=job.job_id)

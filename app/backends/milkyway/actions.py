@@ -19,7 +19,7 @@ async def create(page: Page, number_of_accounts: int, full_name: str) -> dict:
     Returns:
         dict with created account details.
     """
-    result = {"action": "create", "backend_name": "milkyway", "count": number_of_accounts, "status": "processing", "account_created": []}
+    result = {"action": "create", "backend_name": "milkyway", "count": number_of_accounts, "status": "processing", "account_created": [], "message": None}
 
     for _ in range(number_of_accounts):
         await page.wait_for_selector(config.SELECTORS["dashboard_indicator"], timeout=10_000)
@@ -64,6 +64,7 @@ async def create(page: Page, number_of_accounts: int, full_name: str) -> dict:
                     "password": password
                 })
                 result["status"] = "success"
+                result["message"] = "Account created successfully"
                 break
             elif "too frequent" in msg:
                 print("automation detected. Aborting...")
@@ -72,11 +73,7 @@ async def create(page: Page, number_of_accounts: int, full_name: str) -> dict:
                 )
             else:
                 print(f"Unexpected message after creating account: {msg}")
-                await page.locator("#mb_btn_ok").click()
-                await page.wait_for_timeout(delay)
-                break
-
-
+                raise Exception(f"Unexpected message after creating account: {msg}")
     return result
 
 
@@ -311,7 +308,7 @@ async def reset_password(page: Page, username: str) -> dict:
 
 
 
-async def freeplay(page: Page, username: str, amount: float) -> dict:
+async def freeplay(page: Page, username: str, amount: int) -> dict:
     """
     Grant freeplay credits to a player.
 
@@ -347,7 +344,8 @@ async def freeplay(page: Page, username: str, amount: float) -> dict:
     await row.wait_for(timeout=5000)
     if not (await row.is_visible()):
         result["status"] = "failed"
-        result["message"] = "Row not visible"
+        result["message"] = "Could not find user profile"
+        return result
 
     print("Account row located in table.")
     update_btn = row.locator("td:nth-child(1) a")
@@ -375,7 +373,7 @@ async def freeplay(page: Page, username: str, amount: float) -> dict:
         elif "insufficient" in result_text:
             print("Backend out of balance")
             result["status"] = "failed"
-            result["message"] = "Backend out of balance"
+            result["message"] = "Backend out of balance. Please try again later."
 
         elif "unknown" in result_text:
             print("unknown error")
@@ -385,7 +383,7 @@ async def freeplay(page: Page, username: str, amount: float) -> dict:
             print(f"Unexpected result: {result_text}")
     except PlaywrightTimeoutError:
         result["status"] = "failed"
-        result["message"] = "Failed to detect result"
+        result["message"] = "Failed to detect result after freeplay recharge"
 
     return result
 

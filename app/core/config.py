@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/1"
 
     # MySQL (async via aiomysql)
-    database_url: str = "mysql+aiomysql://bas_user:bas_pass@localhost:3306/browser_automation"
+    database_url: str
 
     # Browser
     browser_headless: bool = True

@@ -16,7 +16,7 @@ from app.core.browser import BrowserManager
 from app.backends.orionstars import config, login, actions, storage
 
 
-async def _ensure_logged_in(page) -> None:
+async def _ensure_logged_in(page, backend_creds) -> None:
     """
     Navigate to the dashboard URL, detect if login is required,
     and perform login + save state if so.
@@ -24,19 +24,19 @@ async def _ensure_logged_in(page) -> None:
     await page.goto(config.DASHBOARD_URL, wait_until="domcontentloaded")
 
     if await login.is_login_required(page):
-        await login.perform_login(page)
+        await login.perform_login(page, backend_creds)
         # Save storage state so next run can skip login
         await storage.save_storage_state(page.context)
 
 
-async def run_create(number_of_accounts: int, full_name: str) -> dict:
+async def run_create(number_of_accounts: int, full_name: str, backend_creds: dict) -> dict:
     """Orchestrate the create-accounts flow."""
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
 
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
-        await _ensure_logged_in(page)
+        await _ensure_logged_in(page, backend_creds)
         result = await actions.create(page, number_of_accounts, full_name)
         return result
 

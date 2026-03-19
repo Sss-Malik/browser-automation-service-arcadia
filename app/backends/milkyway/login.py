@@ -25,7 +25,7 @@ async def is_login_required(page: Page) -> bool:
         await page.reload(wait_until="networkidle")
         return False
 
-async def perform_login(page: Page) -> None:
+async def perform_login(page: Page, backend_creds) -> None:
     """
     Execute the login flow using admin credentials from config.
 
@@ -45,8 +45,8 @@ async def perform_login(page: Page) -> None:
     for attempt in range(config.CAPTCHA_ATTEMPTS):
         captcha_text = None
         # Fill credentials
-        await page.fill(config.SELECTORS["username_input"], config.ADMIN_USERNAME)
-        await page.fill(config.SELECTORS["password_input"], config.ADMIN_PASSWORD)
+        await page.fill(config.SELECTORS["username_input"], backend_creds["username"])
+        await page.fill(config.SELECTORS["password_input"], backend_creds["password"])
         try:
             ts = int(time.time())
             img_path = Path(__file__).parent / "captcha" / f"captcha_{ts}.png"

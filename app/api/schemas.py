@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 # ── Request Models ──────────────────────────────────────────────
 
 class CreateRequest(BaseModel):
+    user_id: int = Field(..., example=1)
     backend_name: str = Field(..., examples=["orionstars"])
     full_name: str = Field(..., examples=["John Doe"])
     number_of_accounts: int = Field(default=1, ge=1, le=1)
@@ -36,9 +37,11 @@ class ReadAccountRequest(BaseModel):
 
 
 class FreeplayRequest(BaseModel):
+    user_id: int = Field(..., example=1)
     backend_name: str = Field(..., examples=["orionstars"])
     username: str = Field(..., examples=["abc123"])
-    amount: float = Field(..., gt=0, examples=[5.0])
+    amount: int = Field(..., gt=0, examples=[5])
+    freeplay_id: int = Field(..., example=1)
 
 
 # ── Response Models ─────────────────────────────────────────────

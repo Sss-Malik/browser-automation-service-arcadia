@@ -6,7 +6,18 @@ Replace the TODO bodies with actual SQL / ORM operations once models
 and migrations are in place.
 """
 
+
+from sqlalchemy import select
 from app.db.session import AsyncSessionLocal
+from app.db.models import Game, GameAccount, Freeplay, ReferralBonus
+
+
+async def get_game_by_backend_name(backend_name: str) -> Game | None:
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(
+            select(Game).where(Game.name == backend_name)
+        )
+        return result.scalar_one_or_none()
 
 
 async def log_api_request(
