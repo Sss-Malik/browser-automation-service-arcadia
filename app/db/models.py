@@ -20,3 +20,29 @@ class Game(Base):
     active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=now_karachi)
     updated_at = Column(DateTime, default=now_karachi, onupdate=now_karachi)
+
+
+class FreePlay(Base):
+    __tablename__ = 'freeplays'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+
+    # Keeping IDs as plain integers (no foreign key constraints)
+    user_id = Column(Integer, nullable=False)
+    game_id = Column(Integer, nullable=True)
+
+    source = Column(
+        Enum('signup', 'referral', 'spin', 'manual', name='source_enum'),
+        nullable=False
+    )
+
+    status = Column(
+        Enum('pending', 'failed', 'success', 'in-progress', name='status_enum'),
+        nullable=False,
+        default='pending'
+    )
+
+    amount = Column(BigInteger, nullable=False)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
