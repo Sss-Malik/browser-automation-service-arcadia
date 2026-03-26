@@ -3,9 +3,11 @@ import hmac
 import hashlib
 import json
 from app.core.config import settings
+import time
 
 async def send_webhook(payload: dict):
     try:
+        payload["timestamp"] = int(time.time())
         payload = json.dumps(payload)
 
         signature = hmac.new(

@@ -3,7 +3,7 @@ FastAPI routes. Each endpoint validates input, enqueues an arq job,
 and returns the job ID immediately.
 """
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Depends
 from arq.jobs import Job, JobStatus
 
 from app.api.schemas import (
@@ -17,7 +17,7 @@ from app.api.schemas import (
     TaskResultResponse,
 )
 from app.api.dependencies import validate_backend_name
-
+from app.core.auth import verify_request_signature
 router = APIRouter()
 
 # Map arq JobStatus to simple string status for the API response
@@ -32,7 +32,7 @@ _STATUS_MAP = {
 
 # ── Action Endpoints ────────────────────────────────────────────
 
-@router.post("/create", response_model=TaskResponse)
+@router.post("/create", response_model=TaskResponse, dependencies=[Depends(verify_request_signature)])
 async def create_accounts(req: CreateRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
@@ -43,18 +43,18 @@ async def create_accounts(req: CreateRequest, request: Request):
     return TaskResponse(task_id=job.job_id)
 
 
-@router.post("/recharge", response_model=TaskResponse)
+@router.post("/recharge", response_model=TaskResponse, dependencies=[Depends(verify_request_signature)])
 async def recharge_account(req: RechargeRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
         "recharge_task",
-        req.backend_name, req.username, req.amount,
+        req.backend_name, req.username, req.user_id, req.amount, req.transaction_id,
         _queue_name=req.backend_name,
     )
     return TaskResponse(task_id=job.job_id)
 
 
-@router.post("/withdraw", response_model=TaskResponse)
+@router.post("/withdraw", response_model=TaskResponse, dependencies=[Depends(verify_request_signature)])
 async def withdraw_account(req: WithdrawRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
@@ -65,7 +65,7 @@ async def withdraw_account(req: WithdrawRequest, request: Request):
     return TaskResponse(task_id=job.job_id)
 
 
-@router.post("/reset-password", response_model=TaskResponse)
+@router.post("/reset-password", response_model=TaskResponse, dependencies=[Depends(verify_request_signature)])
 async def reset_password(req: ResetPasswordRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
@@ -75,7 +75,7 @@ async def reset_password(req: ResetPasswordRequest, request: Request):
     )
     return TaskResponse(task_id=job.job_id)
 
-@router.post("/read", response_model=TaskResponse)
+@router.post("/read", response_model=TaskResponse, dependencies=[Depends(verify_request_signature)])
 async def reset_password(req: ReadAccountRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
@@ -86,7 +86,7 @@ async def reset_password(req: ReadAccountRequest, request: Request):
     return TaskResponse(task_id=job.job_id)
 
 
-@router.post("/freeplay", response_model=TaskResponse)
+@router.post("/freeplay", response_model=TaskResponse, dependencies=[Depends(verify_request_signature)])
 async def freeplay(req: FreeplayRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(

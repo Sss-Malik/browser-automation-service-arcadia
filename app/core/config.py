@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     laravel_webhook_url: str
     laravel_webhook_secret: str
 
+    automation_api_secret: str
+
     class Config:
         env_file = ".env"
 

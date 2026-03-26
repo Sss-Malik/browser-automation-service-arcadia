@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, func, Enum, BigInteger
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, func, Enum, BigInteger, JSON
 from app.db.session import Base
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -44,5 +44,29 @@ class FreePlay(Base):
 
     amount = Column(BigInteger, nullable=False)
 
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class GameRecharge(Base):
+    __tablename__ = "game_recharges"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    wallet_transaction_id = Column(String(255))
+
+    user_id = Column(BigInteger)
+    game_id = Column(BigInteger)
+
+    type = Column(Enum('recharge', 'freeplay', name='game_recharge_type'), nullable=False, default='recharge')
+
+    original_amount = Column(BigInteger)
+    bonus_amount = Column(BigInteger, default=0)
+    bonus_type = Column(String, default="regular")
+
+    game_recharge_metadata = Column("metadata", JSON, nullable=True)
+
+    final_requested_amount = Column(BigInteger)
+
+    status = Column(Enum('pending', 'failed', 'success', name='status_enum'), nullable=False, default='pending')
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

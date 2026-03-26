@@ -8,6 +8,7 @@ import traceback
 from app.backends.registry import get_backend_automation
 from app.core.utils import send_webhook
 from app.db.repository import get_game_by_backend_name, get_freeplay
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
 logger = logging.getLogger(__name__)
 

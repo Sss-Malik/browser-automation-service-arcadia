@@ -4,7 +4,6 @@ Pydantic request/response schemas for all API endpoints.
 
 from pydantic import BaseModel, Field
 
-
 # ── Request Models ──────────────────────────────────────────────
 
 class CreateRequest(BaseModel):
@@ -15,9 +14,11 @@ class CreateRequest(BaseModel):
 
 
 class RechargeRequest(BaseModel):
+    user_id: int = Field(..., example=1)
     backend_name: str = Field(..., examples=["orionstars"])
     username: str = Field(..., examples=["abc123"])
     amount: int = Field(..., gt=0, examples=[5])
+    transaction_id: str = Field(..., example=["3f22ec24-ce10-4413-93ae-54550dda819e"])
 
 
 class WithdrawRequest(BaseModel):
