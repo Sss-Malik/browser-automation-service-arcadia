@@ -22,9 +22,11 @@ class RechargeRequest(BaseModel):
 
 
 class WithdrawRequest(BaseModel):
+    user_id: int = Field(..., example=1)
     backend_name: str = Field(..., examples=["orionstars"])
     username: str = Field(..., examples=["abc123"])
     amount: int = Field(..., gt=0, examples=[5])
+    redeem_id: int
 
 
 class ResetPasswordRequest(BaseModel):
@@ -32,8 +34,10 @@ class ResetPasswordRequest(BaseModel):
     username: str = Field(..., examples=["abc123"])
 
 class ReadAccountRequest(BaseModel):
+    user_id: int = Field(..., example=1)
     backend_name: str = Field(..., examples=["orionstars"])
     username: str = Field(..., examples=["abc123"])
+    read_id: int
 
 
 

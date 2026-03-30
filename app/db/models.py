@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, func, Enum, BigInteger, JSON
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, func, Enum, BigInteger, JSON, Numeric, Text
 from app.db.session import Base
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -68,5 +68,58 @@ class GameRecharge(Base):
     final_requested_amount = Column(BigInteger)
 
     status = Column(Enum('pending', 'failed', 'success', name='status_enum'), nullable=False, default='pending')
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class GameRead(Base):
+    __tablename__ = "game_reads"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+
+    user_id = Column(BigInteger)
+    game_id = Column(BigInteger)
+
+    current_balance = Column(Numeric(12, 2), nullable=True)
+
+    status = Column(
+        Enum('pending', 'failed', 'success', name='status_enum'),
+        default='pending'
+    )
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class GameRedeem(Base):
+    __tablename__ = "game_redeems"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+
+    user_id = Column(BigInteger)
+    game_id = Column(BigInteger)
+
+    requested_amount = Column(BigInteger)
+    redeemed_amount = Column(BigInteger, nullable=True)
+
+    status = Column(
+        Enum('pending', 'approved', 'rejected', 'success', 'failed', name='status_enum'),
+        default='pending'
+    )
+
+    last_recharge_type = Column(
+        Enum('recharge', 'freeplay', name='last_recharge_type'),
+    )
+
+    last_recharge_amount = Column(BigInteger)
+    last_recharge_bonus = Column(BigInteger)
+
+    game_balance_at_request = Column(Numeric(12, 2))
+
+    min_limit = Column(BigInteger)
+    max_limit = Column(BigInteger)
+
+    admin_notes = Column(Text, nullable=True)
+
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

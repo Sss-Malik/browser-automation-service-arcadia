@@ -33,6 +33,7 @@ async def run_create(number_of_accounts: int, full_name: str, backend_creds: dic
     """Orchestrate the create-accounts flow."""
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
+    print(backend_creds)
 
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
@@ -41,26 +42,26 @@ async def run_create(number_of_accounts: int, full_name: str, backend_creds: dic
         return result
 
 
-async def run_recharge(username: str, amount: float) -> dict:
+async def run_recharge(username: str, amount: int, backend_creds: dict) -> dict:
     """Orchestrate the recharge flow."""
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
 
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
-        await _ensure_logged_in(page)
+        await _ensure_logged_in(page, backend_creds)
         result = await actions.recharge(page, username, amount)
         return result
 
 
-async def run_withdraw(username: str, amount: float) -> dict:
+async def run_withdraw(username: str, amount: int, backend_creds: dict) -> dict:
     """Orchestrate the withdraw flow."""
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
 
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
-        await _ensure_logged_in(page)
+        await _ensure_logged_in(page, backend_creds)
         result = await actions.withdraw(page, username, amount)
         return result
 
@@ -88,13 +89,13 @@ async def run_freeplay(username: str, amount: float) -> dict:
         result = await actions.freeplay(page, username, amount)
         return result
 
-async def run_read(username: str) -> dict:
+async def run_read(username: str, backend_creds: dict) -> dict:
     """Orchestrate the freeplay flow."""
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
 
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
-        await _ensure_logged_in(page)
+        await _ensure_logged_in(page, backend_creds)
         result = await actions.read(page, username)
         return result

@@ -52,8 +52,8 @@ async def perform_login(page: Page, backend_creds) -> None:
     for attempt in range(config.CAPTCHA_ATTEMPTS):
         captcha_text = None
         # Fill credentials
-        await page.fill(config.SELECTORS["username_input"], backend_creds.username)
-        await page.fill(config.SELECTORS["password_input"], backend_creds.password)
+        await page.fill(config.SELECTORS["username_input"], backend_creds["username"])
+        await page.fill(config.SELECTORS["password_input"], backend_creds["password"])
         try:
             ts = int(time.time())
             img_path = Path(__file__).parent / "captcha" / f"captcha_{ts}.png"

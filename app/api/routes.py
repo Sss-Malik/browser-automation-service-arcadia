@@ -59,7 +59,7 @@ async def withdraw_account(req: WithdrawRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
         "withdraw_task",
-        req.backend_name, req.username, req.amount,
+        req.backend_name, req.username, req.amount, req.user_id, req.redeem_id,
         _queue_name=req.backend_name,
     )
     return TaskResponse(task_id=job.job_id)
@@ -80,7 +80,7 @@ async def reset_password(req: ReadAccountRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
         "read_task",
-        req.backend_name, req.username,
+        req.backend_name, req.username, req.user_id, req.read_id,
         _queue_name=req.backend_name,
     )
     return TaskResponse(task_id=job.job_id)
