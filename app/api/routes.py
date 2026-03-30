@@ -70,7 +70,7 @@ async def reset_password(req: ResetPasswordRequest, request: Request):
     validate_backend_name(req.backend_name)
     job = await request.app.state.arq_pool.enqueue_job(
         "reset_password_task",
-        req.backend_name, req.username,
+        req.backend_name, req.username, req.user_id, req.reset_password_id,
         _queue_name=req.backend_name,
     )
     return TaskResponse(task_id=job.job_id)

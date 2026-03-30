@@ -9,7 +9,7 @@ and migrations are in place.
 
 from sqlalchemy import select
 from app.db.session import AsyncSessionLocal
-from app.db.models import Game, FreePlay, GameRecharge, GameRead, GameRedeem
+from app.db.models import Game, FreePlay, GameRecharge, GameRead, GameRedeem, GameResetPassword
 
 
 async def get_game_by_backend_name(backend_name: str) -> Game | None:
@@ -48,6 +48,15 @@ async def get_game_read(read_id):
             select(GameRead).where(GameRead.id == read_id)
         )
         return result.scalar_one_or_none()
+
+
+async def get_game_reset_password(reset_password_id: int):
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(
+            select(GameResetPassword).where(GameResetPassword.id == reset_password_id)
+        )
+        return result.scalar_one_or_none()
+
 
 async def log_api_request(
     endpoint: str,

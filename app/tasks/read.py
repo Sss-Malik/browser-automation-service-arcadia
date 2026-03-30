@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 async def read_task(ctx, backend_name: str, username: str, user_id: int, read_id: int) -> dict:
     result = {
         "action": "read",
-        "backend_name": "milkyway",
+        "backend_name": backend_name,
         "user_name": username,
         "user_data": None,
         "status": "error",
@@ -64,7 +64,7 @@ async def read_task(ctx, backend_name: str, username: str, user_id: int, read_id
         return result
 
     except Exception as e:
-        logger.exception("recharge_task failed for %s", backend_name)
+        logger.exception("read_task failed for %s", backend_name)
 
         result.update({
             "status": "error",

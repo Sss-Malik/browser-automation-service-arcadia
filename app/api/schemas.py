@@ -30,8 +30,10 @@ class WithdrawRequest(BaseModel):
 
 
 class ResetPasswordRequest(BaseModel):
+    user_id: int = Field(..., example=1)
     backend_name: str = Field(..., examples=["orionstars"])
     username: str = Field(..., examples=["abc123"])
+    reset_password_id: int = Field(..., example=1)
 
 class ReadAccountRequest(BaseModel):
     user_id: int = Field(..., example=1)

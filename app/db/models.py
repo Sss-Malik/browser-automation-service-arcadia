@@ -123,3 +123,21 @@ class GameRedeem(Base):
 
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class GameResetPassword(Base):
+    __tablename__ = "game_reset_passwords"
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    user_id = Column(BigInteger)
+    game_id = Column(BigInteger)
+
+    status = Column(
+        Enum('pending', 'success', 'failed', name='status_enum'),
+        default='pending'
+    )
+
+    old_password = Column(String, nullable=True)
+    new_password = Column(String, nullable=True)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

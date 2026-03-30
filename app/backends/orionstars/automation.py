@@ -66,14 +66,14 @@ async def run_withdraw(username: str, amount: int, backend_creds: dict) -> dict:
         return result
 
 
-async def run_reset_password(username: str) -> dict:
+async def run_reset_password(username: str, backend_creds: dict) -> dict:
     """Orchestrate the reset-password flow."""
     browser_mgr = await BrowserManager.get_instance()
     saved_state = storage.load_storage_state()
 
     async with browser_mgr.new_context(storage_state=saved_state) as context:
         page = await context.new_page()
-        await _ensure_logged_in(page)
+        await _ensure_logged_in(page, backend_creds)
         result = await actions.reset_password(page, username)
         return result
 

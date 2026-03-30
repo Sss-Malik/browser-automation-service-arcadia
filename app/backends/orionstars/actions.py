@@ -263,7 +263,7 @@ async def reset_password(page: Page, username: str) -> dict:
         "status": "processing",
     }
 
-    _, password = generate_credentials()
+    _, password = generate_credentials("IGNORE_FULL_NAME")
 
     main = page.frame_locator("iframe#frm_main_content")
     await main.locator(config.SELECTORS["search_user_input"]).fill(username)
